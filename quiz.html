@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a, #2d6a4f);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: #a8d5b5;
+            font-size: 14px;
+        }
+
+        .score {
+            color: #f4a620;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 6px;
+            margin-bottom: 25px;
+        }
+
+        .progress {
+            background: #f4a620;
+            height: 6px;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.2);
+            padding: 15px 20px;
+            font-size: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .option-btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .timer {
+            text-align: center;
+            color: #f4a620;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="top-bar">
+            <span class="question-number" id="qNumber">Question 1/10</span>
+            <span class="score" id="scoreDisplay">⭐ 0</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progressBar" style="width: 10%"></div>
+        </div>
+
+        <div class="timer" id="timer">15</div>
+        <div class="question" id="questionText">Loading...</div>
+        <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <script>
+
+        // ============================================
+        // ADD ALL YOUR QUESTIONS HERE IN THIS ARRAY
+        // ============================================
+        const allQuestions = [
+          {
+                question: "Which country hosted the 2014 FIFA World Cup?",
+                options: ["Argentina", "Colombia", "Chile", "Brazil"],
+                answer: 3
+            },
+            {
+                question: "Who is known as 'The Ice Man' in football?",
+                options: ["Zlatan Ibrahimovic", "Dennis Bergkamp", "Gianfranco Zola", "Eric Cantona"],
+                answer: 1
+            },
+            {
+                question: "Which club did Eric Cantona famously play for in England?",
+                options: ["Liverpool", "Arsenal", "Manchester United", "Chelsea"],
+                answer: 2
+            },
+            {
+                question: "Which country does Marcus Rashford play for?",
+                options: ["Jamaica", "Ghana", "Nigeria", "England"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2017 UEFA Champions League?",
+                options: ["Barcelona", "Atletico Madrid", "Juventus", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Saints'?",
+                options: ["Watford", "Southampton", "Brighton", "Crystal Palace"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Italy?",
+                options: ["Del Piero", "Totti", "Baggio", "Luigi Riva"],
+                answer: 3
+            },
+            {
+                question: "Which country does Antoine Griezmann play for?",
+                options: ["Belgium", "Switzerland", "Portugal", "France"],
+                answer: 3
+            },
+            {
+                question: "Which club did Ronaldo play for before joining Manchester United in 2021?",
+                options: ["PSG", "Inter Milan", "AC Milan", "Juventus"],
+                answer: 3
+            },
+            {
+                question: "Who scored the most goals in a calendar year?",
+                options: ["Ronaldo", "Messi", "Pele", "Muller"],
+                answer: 1
+            },
+            {
+                question: "Which country does Dominik Szoboszlai play for?",
+                options: ["Poland", "Czech Republic", "Romania", "Hungary"],
+                answer: 3
+            },
+            {
+                question: "Which club has the nickname 'The Hammers'?",
+                options: ["Crystal Palace", "Millwall", "West Ham United", "QPR"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2015 UEFA Champions League?",
+                options: ["Real Madrid", "Atletico Madrid", "Juventus", "Barcelona"],
+                answer: 3
+            },
+            {
+                question: "Which country does Ivan Perisic play for?",
+                options: ["Slovenia", "Serbia", "Bosnia", "Croatia"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Spain?",
+                options: ["Torres", "Villa", "Raul", "Morata"],
+                answer: 2
+            },
+            {
+                question: "Which club did Johan Cruyff famously play for?",
+                options: ["Real Madrid", "Ajax", "PSV", "Feyenoord"],
+                answer: 1
+            },
+            {
+                question: "Which country does Youri Tielemans play for?",
+                options: ["Netherlands", "France", "Luxembourg", "Belgium"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2013 UEFA Champions League?",
+                options: ["Real Madrid", "Borussia Dortmund", "Barcelona", "Bayern Munich"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Hornets'?",
+                options: ["Brentford", "Watford", "Norwich City", "Luton Town"],
+                answer: 1
+            },
+            {
+                question: "Who is the most successful manager in Champions League history?",
+                options: ["Pep Guardiola", "Jose Mourinho", "Carlo Ancelotti", "Jurgen Klopp"],
+                answer: 2
+            },
+            {
+                question: "Which country does Raphinha play for?",
+                options: ["Portugal", "Argentina", "Spain", "Brazil"],
+                answer: 3
+            },
+            {
+                question: "Which club did Ronaldinho win the World Cup with in 2002?",
+                options: ["PSG", "AC Milan", "Barcelona", "Brazil national team"],
+                answer: 3
+            },
+            {
+                question: "Who scored the most penalties in World Cup history?",
+                options: ["Messi", "Ronaldo", "Zidane", "Maradona"],
+                answer: 2
+            },
+            {
+                question: "Which country does Cody Gakpo play for?",
+                options: ["Belgium", "Germany", "France", "Netherlands"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Villans'?",
+                options: ["Leicester City", "Wolverhampton", "Aston Villa", "Nottingham Forest"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2018 UEFA Champions League?",
+                options: ["Liverpool", "Atletico Madrid", "Barcelona", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which country does Kai Havertz play for?",
+                options: ["Austria", "Switzerland", "Netherlands", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Who is the youngest manager to win the Premier League?",
+                options: ["Jose Mourinho", "Pep Guardiola", "Frank Lampard", "Ole Gunnar Solskjaer"],
+                answer: 0
+            },
+            {
+                question: "Which club did Diego Maradona famously play for in Italy?",
+                options: ["Roma", "Inter Milan", "Juventus", "Napoli"],
+                answer: 3
+            },
+            {
+                question: "Which country does Theo Hernandez play for?",
+                options: ["Spain", "Portugal", "Belgium", "France"],
+                answer: 3
+            },
+            {
+                question: "Who scored the most goals in the history of El Clasico for Real Madrid?",
+                options: ["Raul", "Benzema", "Ronaldo", "Puskas"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Foxes'?",
+                options: ["Derby County", "Wolverhampton", "Nottingham Forest", "Leicester City"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2014 UEFA Champions League?",
+                options: ["Barcelona", "Bayern Munich", "Atletico Madrid", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which country does Granit Xhaka play for?",
+                options: ["Albania", "Kosovo", "Austria", "Switzerland"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Netherlands?",
+                options: ["Van Nistelrooy", "Robben", "Van Persie", "Kluivert"],
+                answer: 2
+            },
+            {
+                question: "Which club did Frank Lampard spend most of his career at?",
+                options: ["Arsenal", "Tottenham", "Manchester City", "Chelsea"],
+                answer: 3
+            },
+            {
+                question: "Which country does Alessio Romagnoli play for?",
+                options: ["Spain", "France", "Argentina", "Italy"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2016 UEFA Euro Golden Player award?",
+                options: ["Griezmann", "Ronaldo", "Pogba", "Modric"],
+                answer: 0
+            },
+            {
+                question: "Which club is known as 'The Canaries'?",
+                options: ["Ipswich Town", "Norwich City", "Peterborough", "Colchester"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Argentina in World Cups?",
+                options: ["Batistuta", "Maradona", "Messi", "Kempes"],
+                answer: 0
+            },
+            {
+                question: "Which country does Nicolo Barella play for?",
+                options: ["Spain", "France", "Argentina", "Italy"],
+                answer: 3
+            },
+            {
+                question: "Which club won back to back Champions League in 2016 and 2017?",
+                options: ["Barcelona", "Atletico Madrid", "Bayern Munich", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Liverpool?",
+                options: ["Steven Gerrard", "Robbie Fowler", "Ian Rush", "Mohamed Salah"],
+                answer: 2
+            },
+            {
+                question: "Which country does Pau Torres play for?",
+                options: ["Portugal", "Brazil", "Argentina", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Which club did Steven Gerrard spend most of his career at?",
+                options: ["Everton", "Manchester United", "Arsenal", "Liverpool"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2012 UEFA Champions League?",
+                options: ["Arsenal", "Manchester United", "Bayern Munich", "Chelsea"],
+                answer: 3
+            },
+            {
+                question: "Which country does Lautaro Martinez play for?",
+                options: ["Brazil", "Uruguay", "Chile", "Argentina"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Cottagers'?",
+                options: ["Brentford", "QPR", "Fulham", "Charlton Athletic"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2011 UEFA Champions League?",
+                options: ["Real Madrid", "Manchester United", "Barcelona", "Chelsea"],
+                answer: 2
+            },
+            {
+                question: "Which country does Pedri play for?",
+                options: ["Portugal", "Brazil", "Argentina", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Chelsea?",
+                options: ["Didier Drogba", "Frank Lampard", "Jimmy Greaves", "Bobby Tambling"],
+                answer: 3
+            },
+            {
+                question: "Which country hosted the 2006 FIFA World Cup?",
+                options: ["France", "Italy", "Spain", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Who is known as 'The Little Magician'?",
+                options: ["Messi", "Iniesta", "David Silva", "Fabregas"],
+                answer: 2
+            },
+            {
+                question: "Which club did Andres Iniesta spend most of his career at?",
+                options: ["Real Madrid", "Valencia", "Atletico Madrid", "Barcelona"],
+                answer: 3
+            },
+            {
+                question: "Which country does Mason Mount play for?",
+                options: ["Scotland", "Wales", "Ireland", "England"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2010 UEFA Champions League?",
+                options: ["Barcelona", "Bayern Munich", "Real Madrid", "Inter Milan"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Tridents'?",
+                options: ["Watford", "Blackpool", "Hull City", "Blackburn Rovers"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Manchester United?",
+                options: ["Eric Cantona", "Andy Cole", "George Best", "Wayne Rooney"],
+                answer: 3
+            },
+            {
+                question: "Which country does Ferran Torres play for?",
+                options: ["Portugal", "Brazil", "Argentina", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2009 UEFA Champions League?",
+                options: ["Real Madrid", "Manchester United", "Arsenal", "Barcelona"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Baggies'?",
+                options: ["Stoke City", "Birmingham City", "West Bromwich Albion", "Coventry City"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Arsenal?",
+                options: ["Dennis Bergkamp", "Robert Pires", "Ian Wright", "Thierry Henry"],
+                answer: 3
+            },
+            {
+                question: "Which country does Dani Olmo play for?",
+                options: ["Portugal", "Brazil", "Argentina", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2008 UEFA Champions League?",
+                options: ["Arsenal", "Chelsea", "Liverpool", "Manchester United"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Tigers'?",
+                options: ["Millwall", "Barnsley", "Hull City", "Sheffield United"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Tottenham Hotspur?",
+                options: ["Gareth Bale", "Jurgen Klinsmann", "Jimmy Greaves", "Harry Kane"],
+                answer: 3
+            },
+            {
+                question: "Which country does Diogo Jota play for?",
+                options: ["Spain", "Brazil", "Argentina", "Portugal"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2007 UEFA Champions League?",
+                options: ["Barcelona", "Liverpool", "Chelsea", "AC Milan"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Blades'?",
+                options: ["Barnsley", "Rotherham", "Sheffield United", "Doncaster"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Manchester City?",
+                options: ["Carlos Tevez", "Sergio Aguero", "Gabriel Jesus", "Erling Haaland"],
+                answer: 1
+            },
+            {
+                question: "Which country does Theo Hernandez play for?",
+                options: ["Spain", "Portugal", "Belgium", "France"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2006 UEFA Champions League?",
+                options: ["Real Madrid", "Arsenal", "Juventus", "Barcelona"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Owls'?",
+                options: ["Rotherham United", "Barnsley", "Sheffield Wednesday", "Doncaster Rovers"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Juventus?",
+                options: ["Del Piero", "Tevez", "Platini", "Boniek"],
+                answer: 0
+            },
+            {
+                question: "Which country does Niclas Fullkrug play for?",
+                options: ["Austria", "Switzerland", "Netherlands", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2005 UEFA Champions League?",
+                options: ["Chelsea", "AC Milan", "Juventus", "Liverpool"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Robins'?",
+                options: ["Exeter City", "Bristol City", "Swindon Town", "Cheltenham Town"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Bayern Munich?",
+                options: ["Muller", "Rummenigge", "Lewandowski", "Gerd Muller"],
+                answer: 3
+            },
+            {
+                question: "Which country does Nicolo Zaniolo play for?",
+                options: ["Spain", "France", "Argentina", "Italy"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2004 UEFA Champions League?",
+                options: ["Real Madrid", "Manchester United", "Deportivo La Coruna", "Porto"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Hatters'?",
+                options: ["Luton Town", "Stevenage", "MK Dons", "Oxford United"],
+                answer: 0
+            },
+            {
+                question: "Who is the all time top scorer for Real Madrid in La Liga?",
+                options: ["Raul", "Benzema", "Puskas", "Cristiano Ronaldo"],
+                answer: 3
+            },
+            {
+                question: "Which country does Dusan Vlahovic play for?",
+                options: ["Croatia", "Slovenia", "Bosnia", "Serbia"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2003 UEFA Champions League?",
+                options: ["Juventus", "Inter Milan", "Roma", "AC Milan"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Potters'?",
+                options: ["Burnley", "Preston", "Stoke City", "Blackpool"],
+                answer: 2
+            },
+            {
+                question: "Who is the youngest player to score a hat trick in the Champions League?",
+                options: ["Mbappe", "Messi", "Ronaldo", "Wayne Rooney"],
+                answer: 1
+            },
+            {
+                question: "Which country does Xavi Simons play for?",
+                options: ["Belgium", "Germany", "France", "Netherlands"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2002 UEFA Champions League?",
+                options: ["Barcelona", "Bayer Leverkusen", "Manchester United", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Hornets'?",
+                options: ["Brentford", "Watford", "Norwich", "Luton"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Napoli?",
+                options: ["Cavani", "Mertens", "Higuain", "Maradona"],
+                answer: 1
+            },
+            {
+                question: "Which country does Randal Kolo Muani play for?",
+                options: ["Ivory Coast", "Cameroon", "Senegal", "France"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2001 UEFA Champions League?",
+                options: ["Real Madrid", "Manchester United", "Arsenal", "Bayern Munich"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Black Cats'?",
+                options: ["Middlesbrough", "Newcastle", "Sunderland", "Hull City"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Atletico Madrid?",
+                options: ["Torres", "Griezmann", "Suarez", "Luis Aragones"],
+                answer: 1
+            },
+            {
+                question: "Which country does Gabriel Martinelli play for?",
+                options: ["Portugal", "Argentina", "Spain", "Brazil"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2000 UEFA Champions League?",
+                options: ["Barcelona", "Valencia", "Lazio", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Tractor Boys'?",
+                options: ["Norwich City", "Ipswich Town", "Cambridge United", "Peterborough"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for PSG?",
+                options: ["Cavani", "Ibrahimovic", "Mbappe", "Neymar"],
+                answer: 2
+            },
+            {
+                question: "Which country does Yusuf Yazici play for?",
+                options: ["Azerbaijan", "Kazakhstan", "Uzbekistan", "Turkey"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1999 UEFA Champions League?",
+                options: ["Arsenal", "Chelsea", "Liverpool", "Manchester United"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Rams'?",
+                options: ["Nottingham Forest", "Leicester City", "Derby County", "Coventry City"],
+                answer: 2
+            },
+            {
+                question: "Which country hosted the 1990 FIFA World Cup?",
+                options: ["Spain", "France", "Germany", "Italy"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1990 FIFA World Cup?",
+                options: ["Argentina", "Brazil", "Netherlands", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Seagulls'?",
+                options: ["Bournemouth", "Southampton", "Brighton", "Portsmouth"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Borussia Dortmund?",
+                options: ["Lewandowski", "Reus", "Aubameyang", "Zorc"],
+                answer: 0
+            },
+            {
+                question: "Which country does Florian Wirtz play for?",
+                options: ["Austria", "Switzerland", "Netherlands", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1998 UEFA Champions League?",
+                options: ["Juventus", "Ajax", "Monaco", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Terriers'?",
+                options: ["Bradford City", "Huddersfield Town", "Oldham Athletic", "Rochdale"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Ajax?",
+                options: ["Cruyff", "Van Basten", "Bergkamp", "Piet Keizer"],
+                answer: 0
+            },
+            {
+                question: "Which country does Goncalo Ramos play for?",
+                options: ["Spain", "Brazil", "Argentina", "Portugal"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1997 UEFA Champions League?",
+                options: ["Barcelona", "Ajax", "Juventus", "Borussia Dortmund"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Clarets'?",
+                options: ["Preston", "Accrington Stanley", "Burnley", "Fleetwood Town"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Porto?",
+                options: ["Deco", "Hulk", "Falcao", "Fernando Gomes"],
+                answer: 3
+            },
+            {
+                question: "Which country does Evan Ndicka play for?",
+                options: ["Ivory Coast", "Mali", "Senegal", "France"],
+                answer: 0
+            },
+            {
+                question: "Who won the 1996 UEFA Champions League?",
+                options: ["Ajax", "Barcelona", "Juventus", "Real Madrid"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Eagles'?",
+                options: ["Millwall", "Charlton Athletic", "Brentford", "Crystal Palace"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Benfica?",
+                options: ["Eusebio", "Nene", "Simao", "Chalana"],
+                answer: 0
+            },
+            {
+                question: "Which country does Warren Zaire-Emery play for?",
+                options: ["Ivory Coast", "Cameroon", "Senegal", "France"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1995 UEFA Champions League?",
+                options: ["Barcelona", "Real Madrid", "AC Milan", "Ajax"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Bees'?",
+                options: ["Watford", "Barnet", "Brentford", "AFC Wimbledon"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Marseille?",
+                options: ["Papin", "Cantona", "Ribery", "Drogba"],
+                answer: 0
+            },
+            {
+                question: "Which country does Lamine Yamal play for?",
+                options: ["Morocco", "France", "Argentina", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1994 UEFA Champions League?",
+                options: ["Barcelona", "Real Madrid", "Juventus", "AC Milan"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Pilgrims'?",
+                options: ["Exeter City", "Plymouth Argyle", "Torquay United", "Bristol Rovers"],
+                answer: 1
+            },
+            {
+                question: "Who is the all time top scorer for Boca Juniors?",
+                options: ["Maradona", "Tevez", "Martin Palermo", "Riquelme"],
+                answer: 2
+            },
+            {
+                question: "Which country does Khvicha Kvaratskhelia play for?",
+                options: ["Armenia", "Azerbaijan", "Ukraine", "Georgia"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1993 UEFA Champions League?",
+                options: ["AC Milan", "Barcelona", "Real Madrid", "Marseille"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Lilywhites'?",
+                options: ["Fulham", "Swansea City", "Derby County", "Tottenham Hotspur"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for River Plate?",
+                options: ["Marcelo Gallardo", "Enzo Francescoli", "Angel Labruna", "Bernabe Ferreyra"],
+                answer: 2
+            },
+            {
+                question: "Which country does Yerlan Azhimukanov play for?",
+                options: ["Uzbekistan", "Kyrgyzstan", "Tajikistan", "Kazakhstan"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1992 UEFA Champions League?",
+                options: ["Real Madrid", "Benfica", "Sampdoria", "Barcelona"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Peacocks'?",
+                options: ["Bradford City", "Huddersfield", "Halifax Town", "Leeds United"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Celtic?",
+                options: ["Kenny Dalglish", "Bobby Lennox", "Jimmy McGrory", "Henrik Larsson"],
+                answer: 2
+            },
+            {
+                question: "Which country does Evan Ferguson play for?",
+                options: ["Scotland", "Wales", "Northern Ireland", "Republic of Ireland"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1991 UEFA Champions League?",
+                options: ["Barcelona", "Real Madrid", "Porto", "Red Star Belgrade"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Addicks'?",
+                options: ["Millwall", "Brentford", "Charlton Athletic", "Leyton Orient"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Rangers FC?",
+                options: ["Ally McCoist", "Brian Laudrup", "Mark Hateley", "Jim Forrest"],
+                answer: 0
+            },
+            {
+                question: "Which country does Arda Guler play for?",
+                options: ["Azerbaijan", "Kazakhstan", "Uzbekistan", "Turkey"],
+                answer: 3
+            },
+            {
+                question: "Who won the 1990 UEFA Champions League?",
+                options: ["Real Madrid", "Benfica", "AC Milan", "Barcelona"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Spireites'?",
+                options: ["Mansfield Town", "Chesterfield", "Notts County", "Burton Albion"],
+                answer: 1
+            },
+            {
+                question: "Who is the youngest player to score 100 Champions League goals?",
+                options: ["Messi", "Mbappe", "Haaland", "Ronaldo"],
+                answer: 2
+            },
+          {
+                question: "Which country hosted the 1998 FIFA World Cup?",
+                options: ["Germany", "Italy", "France", "Spain"],
+                answer: 2
+            },
+            {
+                question: "Who won the 1998 FIFA World Cup?",
+                options: ["Brazil", "France", "Germany", "Italy"],
+                answer: 1
+            },
+            {
+                question: "Which player is known as 'The Divine Ponytail'?",
+                options: ["Ronaldo", "Roberto Baggio", "Zidane", "Del Piero"],
+                answer: 1
+            },
+            {
+                question: "Which club does Bruno Fernandes play for?",
+                options: ["Liverpool", "Chelsea", "Manchester United", "Arsenal"],
+                answer: 2
+            },
+            {
+                question: "Who scored the winning goal in the 2010 World Cup final?",
+                options: ["Villa", "Torres", "Iniesta", "Xavi"],
+                answer: 2
+            },
+            {
+                question: "Which country does Riyad Mahrez play for?",
+                options: ["Morocco", "Tunisia", "Algeria", "Egypt"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer for Portugal?",
+                options: ["Figo", "Eusebio", "Ronaldo", "Joao Felix"],
+                answer: 2
+            },
+            {
+                question: "Which club won the 2020 UEFA Champions League?",
+                options: ["PSG", "Barcelona", "Bayern Munich", "Real Madrid"],
+                answer: 2
+            },
+            {
+                question: "Which country does Jamal Musiala play for?",
+                options: ["England", "Turkey", "Germany", "Austria"],
+                answer: 2
+            },
+            {
+                question: "Who is the most decorated player in Champions League history?",
+                options: ["Messi", "Modric", "Ronaldo", "Benzema"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Nerazzurri'?",
+                options: ["AC Milan", "Inter Milan", "Juventus", "Napoli"],
+                answer: 1
+            },
+            {
+                question: "Who won the 2023 Ballon d'Or?",
+                options: ["Mbappe", "Haaland", "Messi", "Vinicius Jr"],
+                answer: 2
+            },
+            {
+                question: "Which country does Gavi play for?",
+                options: ["Portugal", "Brazil", "Argentina", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Who scored the most goals in a single Premier League season?",
+                options: ["Alan Shearer", "Andy Cole", "Erling Haaland", "Mohamed Salah"],
+                answer: 2
+            },
+            {
+                question: "Which club did Roberto Carlos spend most of his career at?",
+                options: ["Barcelona", "AC Milan", "Real Madrid", "Inter Milan"],
+                answer: 2
+            },
+            {
+                question: "Which country does Kalidou Koulibaly play for?",
+                options: ["Mali", "Guinea", "Senegal", "Ivory Coast"],
+                answer: 2
+            },
+            {
+                question: "Who managed Real Madrid when they won 3 consecutive Champions Leagues?",
+                options: ["Jose Mourinho", "Carlo Ancelotti", "Zinedine Zidane", "Rafa Benitez"],
+                answer: 2
+            },
+            {
+                question: "Which club has won the most FA Cup titles?",
+                options: ["Liverpool", "Manchester United", "Chelsea", "Arsenal"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Brazil?",
+                options: ["Ronaldo", "Pele", "Neymar", "Ronaldinho"],
+                answer: 2
+            },
+            {
+                question: "Which player is known as 'The Baby Faced Assassin'?",
+                options: ["Wayne Rooney", "Ole Gunnar Solskjaer", "Michael Owen", "Peter Crouch"],
+                answer: 1
+            },
+            {
+                question: "Which country won the 2006 FIFA World Cup?",
+                options: ["France", "Brazil", "Germany", "Italy"],
+                answer: 3
+            },
+            {
+                question: "Who scored a famous goal dribbling past 5 players against Getafe for Barcelona?",
+                options: ["Ronaldinho", "Messi", "Henry", "Xavi"],
+                answer: 1
+            },
+            {
+                question: "Which club does Vinicius Jr play for?",
+                options: ["Barcelona", "PSG", "Real Madrid", "Bayern Munich"],
+                answer: 2
+            },
+            {
+                question: "Which country does Bukayo Saka play for?",
+                options: ["Ghana", "Nigeria", "England", "Jamaica"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2018 FIFA World Cup Golden Glove?",
+                options: ["De Gea", "Lloris", "Courtois", "Pickford"],
+                answer: 2
+            },
+            {
+                question: "Which club did Ronaldinho win the Champions League with?",
+                options: ["PSG", "AC Milan", "Barcelona", "Atletico Mineiro"],
+                answer: 2
+            },
+            {
+                question: "Which country does Richarlison play for?",
+                options: ["Argentina", "Portugal", "Spain", "Brazil"],
+                answer: 3
+            },
+            {
+                question: "Who is the fastest player ever recorded in football?",
+                options: ["Mbappe", "Bale", "Ronaldo", "Walcott"],
+                answer: 0
+            },
+            {
+                question: "Which club won the 2016 UEFA Champions League?",
+                options: ["Barcelona", "Atletico Madrid", "Bayern Munich", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Which country does Ilkay Gundogan play for?",
+                options: ["Turkey", "Austria", "Switzerland", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for France?",
+                options: ["Zidane", "Henry", "Platini", "Mbappe"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'The Toffees'?",
+                options: ["Liverpool", "Everton", "Burnley", "Bolton"],
+                answer: 1
+            },
+            {
+                question: "Who won the 2022 Ballon d'Or?",
+                options: ["Mbappe", "Benzema", "Messi", "Salah"],
+                answer: 1
+            },
+            {
+                question: "Which country does Federico Valverde play for?",
+                options: ["Argentina", "Colombia", "Chile", "Uruguay"],
+                answer: 3
+            },
+            {
+                question: "Which club did Paolo Maldini spend his entire career at?",
+                options: ["Inter Milan", "Juventus", "AC Milan", "Roma"],
+                answer: 2
+            },
+            {
+                question: "Who scored the most goals in a single World Cup tournament?",
+                options: ["Pele", "Ronaldo", "Just Fontaine", "Sandor Kocsis"],
+                answer: 2
+            },
+            {
+                question: "Which country does Darwin Nunez play for?",
+                options: ["Brazil", "Colombia", "Argentina", "Uruguay"],
+                answer: 3
+            },
+            {
+                question: "Which club won the 2024 UEFA Champions League?",
+                options: ["Manchester City", "Arsenal", "Borussia Dortmund", "Real Madrid"],
+                answer: 3
+            },
+            {
+                question: "Who is known as 'The Prince' in football?",
+                options: ["Ronaldinho", "Alessandro Del Piero", "Kaka", "Totti"],
+                answer: 1
+            },
+            {
+                question: "Which country does Phil Foden play for?",
+                options: ["Wales", "Scotland", "Ireland", "England"],
+                answer: 3
+            },
+            {
+                question: "Which club has won the most Ligue 1 titles?",
+                options: ["PSG", "Lyon", "Marseille", "Monaco"],
+                answer: 0
+            },
+            {
+                question: "Who is the youngest player to score in the Champions League?",
+                options: ["Mbappe", "Bojan", "Ansu Fati", "Cesc Fabregas"],
+                answer: 1
+            },
+            {
+                question: "Which country does Rodri play for?",
+                options: ["Brazil", "Argentina", "Portugal", "Spain"],
+                answer: 3
+            },
+            {
+                question: "Who won the 2024 Ballon d'Or?",
+                options: ["Vinicius Jr", "Bellingham", "Mbappe", "Rodri"],
+                answer: 3
+            },
+            {
+                question: "Which club did Franz Beckenbauer spend most of his career at?",
+                options: ["Borussia Dortmund", "Bayer Leverkusen", "Bayern Munich", "Hamburg"],
+                answer: 2
+            },
+            {
+                question: "Which country does Enzo Fernandez play for?",
+                options: ["Brazil", "Uruguay", "Chile", "Argentina"],
+                answer: 3
+            },
+            {
+                question: "Who scored the most goals in El Clasico history?",
+                options: ["Ronaldo", "Messi", "Raul", "Benzema"],
+                answer: 1
+            },
+            {
+                question: "Which club is known as 'The Magpies'?",
+                options: ["Sunderland", "Middlesbrough", "Newcastle United", "Leeds United"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2020 UEFA Euro Player of the Tournament?",
+                options: ["Ronaldo", "Mbappe", "Lukaku", "Gianluigi Donnarumma"],
+                answer: 3
+            },
+            {
+                question: "Which country does Jude Bellingham play for?",
+                options: ["Scotland", "Wales", "Ireland", "England"],
+                answer: 3
+            },
+            {
+                question: "Which club did Pele spend most of his career at?",
+                options: ["Flamengo", "Corinthians", "Santos", "Cruzeiro"],
+                answer: 2
+            },
+          {
+                question: "Which country won the 2010 FIFA World Cup?",
+                options: ["Brazil", "Netherlands", "Spain", "Germany"],
+                answer: 2
+            },
+            {
+                question: "Who is known as 'The Pharaoh' in football?",
+                options: ["Mohamed Salah", "Samuel Eto'o", "Didier Drogba", "Michael Essien"],
+                answer: 0
+            },
+            {
+                question: "Which club won the treble in 1999 under Sir Alex Ferguson?",
+                options: ["Arsenal", "Manchester United", "Chelsea", "Liverpool"],
+                answer: 1
+            },
+            {
+                question: "Which country does Luka Modric play for?",
+                options: ["Serbia", "Slovenia", "Croatia", "Bosnia"],
+                answer: 2
+            },
+            {
+                question: "Who scored the fastest hat trick in Premier League history?",
+                options: ["Robbie Fowler", "Michael Owen", "Sergio Aguero", "Alan Shearer"],
+                answer: 0
+            },
+            {
+                question: "Which club is known as 'The Reds' in Liverpool?",
+                options: ["Everton", "Liverpool", "Manchester United", "Arsenal"],
+                answer: 1
+            },
+            {
+                question: "Who won the 2022 FIFA World Cup Golden Boot?",
+                options: ["Messi", "Mbappe", "Giroud", "Alvarez"],
+                answer: 1
+            },
+            {
+                question: "Which country does Son Heung-min represent?",
+                options: ["Japan", "China", "South Korea", "Australia"],
+                answer: 2
+            },
+            {
+                question: "Which stadium hosted the 2022 World Cup final?",
+                options: ["Al Bayt Stadium", "Khalifa Stadium", "Lusail Stadium", "Education City Stadium"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time leading scorer for Argentina?",
+                options: ["Batistuta", "Tevez", "Messi", "Maradona"],
+                answer: 2
+            },
+            {
+                question: "Which club did Kylian Mbappe join after PSG?",
+                options: ["Barcelona", "Manchester City", "Real Madrid", "Bayern Munich"],
+                answer: 2
+            },
+            {
+                question: "Which country won Euro 2016?",
+                options: ["France", "Germany", "Portugal", "Wales"],
+                answer: 2
+            },
+            {
+                question: "Who was the first player to win 5 Ballon d'Or awards?",
+                options: ["Ronaldo", "Messi", "Platini", "Cruyff"],
+                answer: 1
+            },
+            {
+                question: "Which club is known as 'The Citizens'?",
+                options: ["Manchester United", "Manchester City", "Chelsea", "Everton"],
+                answer: 1
+            },
+            {
+                question: "How many yellow cards equal a red card?",
+                options: ["1", "2", "3", "4"],
+                answer: 1
+            },
+            {
+                question: "Which country does Romelu Lukaku play for?",
+                options: ["Netherlands", "France", "Belgium", "Ivory Coast"],
+                answer: 2
+            },
+            {
+                question: "Who scored the winning penalty in the 2022 World Cup final shootout?",
+                options: ["Messi", "Mbappe", "Gonzalo Montiel", "Dybala"],
+                answer: 2
+            },
+            {
+                question: "Which club has won the most La Liga titles?",
+                options: ["Barcelona", "Atletico Madrid", "Real Madrid", "Valencia"],
+                answer: 2
+            },
+            {
+                question: "Who is the record transfer fee player in history?",
+                options: ["Neymar", "Mbappe", "Ronaldo", "Griezmann"],
+                answer: 0
+            },
+            {
+                question: "Which country does Joshua Kimmich play for?",
+                options: ["Austria", "Switzerland", "Netherlands", "Germany"],
+                answer: 3
+            },
+            {
+                question: "Who managed Barcelona during their treble winning 2015 season?",
+                options: ["Jose Mourinho", "Pep Guardiola", "Luis Enrique", "Frank Rijkaard"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Blues' in London?",
+                options: ["Arsenal", "Chelsea", "Tottenham", "West Ham"],
+                answer: 1
+            },
+            {
+                question: "Which player is nicknamed 'La Pulga' meaning The Flea?",
+                options: ["Neymar", "Mbappe", "Messi", "Suarez"],
+                answer: 2
+            },
+            {
+                question: "Which country won the Copa America 2021?",
+                options: ["Brazil", "Uruguay", "Argentina", "Colombia"],
+                answer: 2
+            },
+            {
+                question: "Who is the most expensive goalkeeper in history?",
+                options: ["Alisson", "Ederson", "Kepa Arrizabalaga", "De Gea"],
+                answer: 2
+            },
+            {
+                question: "Which club did Ronaldo start his career at?",
+                options: ["Benfica", "Porto", "Sporting CP", "Braga"],
+                answer: 2
+            },
+            {
+                question: "How many points is a win worth in the Premier League?",
+                options: ["1", "2", "3", "4"],
+                answer: 2
+            },
+            {
+                question: "Which country does Achraf Hakimi play for?",
+                options: ["Algeria", "Tunisia", "Morocco", "Egypt"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2019 UEFA Champions League?",
+                options: ["Ajax", "Tottenham", "Liverpool", "Barcelona"],
+                answer: 2
+            },
+            {
+                question: "Which player is known as 'The Terminator'?",
+                options: ["Roy Keane", "Patrick Vieira", "Yaya Toure", "Didier Drogba"],
+                answer: 3
+            },
+            {
+                question: "Which club has won the most Bundesliga titles?",
+                options: ["Borussia Dortmund", "Bayer Leverkusen", "Bayern Munich", "RB Leipzig"],
+                answer: 2
+            },
+            {
+                question: "Who scored the goal that won the 2012 Champions League for Chelsea?",
+                options: ["Frank Lampard", "Didier Drogba", "John Terry", "Ashley Cole"],
+                answer: 1
+            },
+            {
+                question: "Which country does Pedri play for?",
+                options: ["Portugal", "Brazil", "Spain", "Argentina"],
+                answer: 2
+            },
+            {
+                question: "Who is the youngest player to play in the Premier League?",
+                options: ["Cesc Fabregas", "Wayne Rooney", "Harvey Elliott", "Jack Wilshere"],
+                answer: 2
+            },
+            {
+                question: "Which club did Thierry Henry play most of his career at?",
+                options: ["Juventus", "Barcelona", "Arsenal", "Monaco"],
+                answer: 2
+            },
+            {
+                question: "Which country won the 2019 Africa Cup of Nations?",
+                options: ["Morocco", "Nigeria", "Algeria", "Senegal"],
+                answer: 2
+            },
+            {
+                question: "Who scored a bicycle kick goal against Juventus in 2018 Champions League?",
+                options: ["Messi", "Salah", "Ronaldo", "Neymar"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Old Lady'?",
+                options: ["AC Milan", "Inter Milan", "Roma", "Juventus"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Germany?",
+                options: ["Muller", "Klose", "Podolski", "Rummenigge"],
+                answer: 1
+            },
+            {
+                question: "Which country does Bernardo Silva play for?",
+                options: ["Spain", "Brazil", "Portugal", "Argentina"],
+                answer: 2
+            },
+            {
+                question: "Who won the Premier League Golden Boot in 2023?",
+                options: ["Haaland", "Kane", "Salah", "Mbappe"],
+                answer: 0
+            },
+            {
+                question: "Which club did Zlatan Ibrahimovic NOT play for?",
+                options: ["PSG", "Barcelona", "Liverpool", "AC Milan"],
+                answer: 2
+            },
+            {
+                question: "Which country does Ederson play for?",
+                options: ["Argentina", "Portugal", "Spain", "Brazil"],
+                answer: 3
+            },
+            {
+                question: "Who scored the famous last minute goal for Manchester City to win the 2012 Premier League?",
+                options: ["Tevez", "Aguero", "Balotelli", "Silva"],
+                answer: 1
+            },
+            {
+                question: "Which club won the 2022 UEFA Champions League?",
+                options: ["Liverpool", "Manchester City", "Real Madrid", "PSG"],
+                answer: 2
+            },
+            {
+                question: "Which country does Exequiel Palacios play for?",
+                options: ["Chile", "Uruguay", "Colombia", "Argentina"],
+                answer: 3
+            },
+            {
+                question: "Who is the all time top scorer for Barcelona?",
+                options: ["Ronaldinho", "Xavi", "Messi", "Suarez"],
+                answer: 2
+            },
+            {
+                question: "Which club is known as 'The Rossoneri'?",
+                options: ["Inter Milan", "Roma", "AC Milan", "Juventus"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2021 UEFA Euro Golden Boot?",
+                options: ["Ronaldo", "Lukaku", "Kane", "Benzema"],
+                answer: 0
+            },
+            {
+                question: "Which country does Frenkie de Jong play for?",
+                options: ["Belgium", "Germany", "Netherlands", "Denmark"],
+                answer: 2
+            },
+          {
+                question: "Which country hosted the 1966 FIFA World Cup?",
+                options: ["Germany", "England", "France", "Italy"],
+                answer: 1
+            },
+            {
+                question: "Who scored the winning goal in the 2014 World Cup final?",
+                options: ["Thomas Muller", "Mario Gotze", "Mesut Ozil", "Toni Kroos"],
+                answer: 1
+            },
+            {
+                question: "Which club did Ronaldo join after leaving Real Madrid in 2018?",
+                options: ["PSG", "Manchester United", "Juventus", "Bayern Munich"],
+                answer: 2
+            },
+            {
+                question: "How many times has Brazil won the FIFA World Cup?",
+                options: ["3", "4", "5", "6"],
+                answer: 2
+            },
+            {
+                question: "Which player is known as 'The Egyptian King'?",
+                options: ["Mohamed Aboutrika", "Mohamed Salah", "Amr Zaki", "Essam El Hadary"],
+                answer: 1
+            },
+            {
+                question: "Which stadium is known as 'The Theatre of Dreams'?",
+                options: ["Anfield", "Stamford Bridge", "Old Trafford", "Emirates Stadium"],
+                answer: 2
+            },
+            {
+                question: "Who won the Golden Boot at the 2018 FIFA World Cup?",
+                options: ["Cristiano Ronaldo", "Lionel Messi", "Harry Kane", "Kylian Mbappe"],
+                answer: 2
+            },
+            {
+                question: "Which club has won the most English Premier League titles?",
+                options: ["Liverpool", "Arsenal", "Chelsea", "Manchester United"],
+                answer: 3
+            },
+            {
+                question: "Who was the captain of France's 2018 World Cup winning team?",
+                options: ["Antoine Griezmann", "Hugo Lloris", "Paul Pogba", "Kylian Mbappe"],
+                answer: 1
+            },
+            {
+                question: "In which city is the Camp Nou stadium located?",
+                options: ["Madrid", "Barcelona", "Seville", "Valencia"],
+                answer: 1
+            },
+            {
+                question: "Which player has the most international goals in history?",
+                options: ["Cristiano Ronaldo", "Lionel Messi", "Ali Daei", "Pele"],
+                answer: 0
+            },
+            {
+                question: "Which country won the first ever FIFA World Cup in 1930?",
+                options: ["Brazil", "Argentina", "Uruguay", "Italy"],
+                answer: 2
+            },
+            {
+                question: "Who is the all-time top scorer for Real Madrid?",
+                options: ["Raul", "Cristiano Ronaldo", "Benzema", "Puskas"],
+                answer: 1
+            },
+            {
+                question: "Which club is known as 'The Gunners'?",
+                options: ["Chelsea", "Arsenal", "Tottenham", "West Ham"],
+                answer: 1
+            },
+            {
+                question: "Who won the 2021 UEFA Champions League?",
+                options: ["PSG", "Manchester City", "Chelsea", "Bayern Munich"],
+                answer: 2
+            },
+            {
+                question: "Which country does Neymar play for?",
+                options: ["Argentina", "Portugal", "Brazil", "Spain"],
+                answer: 2
+            },
+            {
+                question: "What is the maximum number of substitutions allowed in a football match?",
+                options: ["3", "4", "5", "6"],
+                answer: 2
+            },
+            {
+                question: "Which player is nicknamed 'CR7'?",
+                options: ["Carlos Ronaldo", "Cristiano Ronaldo", "Clarence Ronaldo", "Cesar Ronaldo"],
+                answer: 1
+            },
+            {
+                question: "Which African country reached the semi finals of 2002 World Cup?",
+                options: ["Nigeria", "Senegal", "Cameroon", "Ghana"],
+                answer: 1
+            },
+            {
+                question: "Who is the youngest player to score in a World Cup?",
+                options: ["Pele", "Mbappe", "Ronaldo", "Owen"],
+                answer: 0
+            },
+            {
+                question: "Which club won the first UEFA Champions League in 1956?",
+                options: ["AC Milan", "Real Madrid", "Benfica", "Barcelona"],
+                answer: 1
+            },
+            {
+                question: "How long is a standard football match?",
+                options: ["80 minutes", "90 minutes", "100 minutes", "120 minutes"],
+                answer: 1
+            },
+            {
+                question: "Which country does Sadio Mane represent?",
+                options: ["Ghana", "Nigeria", "Senegal", "Ivory Coast"],
+                answer: 2
+            },
+            {
+                question: "Who scored a hat trick in the 2018 World Cup against Portugal?",
+                options: ["Messi", "Ronaldo", "Salah", "Kane"],
+                answer: 1
+            },
+            {
+                question: "Which club is Lionel Messi from originally?",
+                options: ["Real Madrid", "Barcelona", "PSG", "Newell's Old Boys"],
+                answer: 1
+            },
+            {
+                question: "What color card is shown for a sending off in football?",
+                options: ["Orange", "Blue", "Red", "Black"],
+                answer: 2
+            },
+            {
+                question: "Which country hosted the 2002 FIFA World Cup jointly?",
+                options: ["Japan and China", "South Korea and Japan", "China and South Korea", "Japan and Australia"],
+                answer: 1
+            },
+            {
+                question: "Who is known as 'The Special One'?",
+                options: ["Pep Guardiola", "Jose Mourinho", "Jurgen Klopp", "Carlo Ancelotti"],
+                answer: 1
+            },
+            {
+                question: "Which club did Zinedine Zidane play for before Real Madrid?",
+                options: ["PSG", "Monaco", "Juventus", "Marseille"],
+                answer: 2
+            },
+            {
+                question: "Which nation knocked out defending champions Germany in 2018 World Cup group stage?",
+                options: ["Brazil", "Mexico", "South Korea", "Sweden"],
+                answer: 2
+            },
+            {
+                question: "Who won the 2023 UEFA Champions League?",
+                options: ["Real Madrid", "Manchester City", "Bayern Munich", "Inter Milan"],
+                answer: 1
+            },
+            {
+                question: "Which player is known as 'O Rei' meaning The King?",
+                options: ["Ronaldo", "Zidane", "Pele", "Maradona"],
+                answer: 2
+            },
+            {
+                question: "Which country has never won a FIFA World Cup despite being a football powerhouse?",
+                options: ["Spain", "England", "Netherlands", "France"],
+                answer: 2
+            },
+            {
+                question: "Who was the top scorer of the 2014 FIFA World Cup?",
+                options: ["Messi", "Neymar", "James Rodriguez", "Muller"],
+                answer: 3
+            },
+            {
+                question: "Which club is known as 'Los Blancos'?",
+                options: ["Barcelona", "Juventus", "Real Madrid", "Bayern Munich"],
+                answer: 2
+            },
+            {
+                question: "In which year did Leicester City famously win the Premier League?",
+                options: ["2014", "2015", "2016", "2017"],
+                answer: 2
+            },
+            {
+                question: "Which goalkeeper is known as 'The Black Spider'?",
+                options: ["Buffon", "Yashin", "Casillas", "Neuer"],
+                answer: 1
+            },
+            {
+                question: "How many teams participate in the FIFA World Cup finals?",
+                options: ["24", "28", "32", "36"],
+                answer: 2
+            },
+            {
+                question: "Which country does Kevin De Bruyne play for?",
+                options: ["Netherlands", "France", "Belgium", "Germany"],
+                answer: 2
+            },
+            {
+                question: "Who scored the famous 'Hand of God' goal?",
+                options: ["Pele", "Zidane", "Maradona", "Ronaldo"],
+                answer: 2
+            },
+            {
+                question: "Which club has won the most Serie A titles?",
+                options: ["AC Milan", "Inter Milan", "Roma", "Juventus"],
+                answer: 3
+            },
+            {
+                question: "Which player won the Golden Ball at 2022 World Cup?",
+                options: ["Mbappe", "Messi", "Modric", "Neymar"],
+                answer: 1
+            },
+            {
+                question: "Which country does Virgil van Dijk represent?",
+                options: ["Belgium", "Germany", "Netherlands", "Denmark"],
+                answer: 2
+            },
+            {
+                question: "What is the name of Liverpool's home stadium?",
+                options: ["Old Trafford", "Anfield", "Goodison Park", "Stamford Bridge"],
+                answer: 1
+            },
+            {
+                question: "Who is the most capped England player of all time?",
+                options: ["Wayne Rooney", "Steven Gerrard", "Peter Shilton", "David Beckham"],
+                answer: 2
+            },
+            {
+                question: "Which club did David Beckham NOT play for?",
+                options: ["Real Madrid", "LA Galaxy", "Bayern Munich", "AC Milan"],
+                answer: 2
+            },
+            {
+                question: "Which country won Euro 2020?",
+                options: ["France", "England", "Italy", "Spain"],
+                answer: 2
+            },
+            {
+                question: "Who is the all time top scorer in Champions League history?",
+                options: ["Messi", "Ronaldo", "Raul", "Benzema"],
+                answer: 1
+            },
+            {
+                question: "Which club does Erling Haaland currently play for?",
+                options: ["Borussia Dortmund", "RB Leipzig", "Manchester City", "Bayern Munich"],
+                answer: 2
+            },
+            {
+                question: "Which country hosted the 2010 FIFA World Cup?",
+                options: ["Nigeria", "Egypt", "South Africa", "Morocco"],
+                answer: 2
+            },
+            {
+                question: "Who has won the most Ballon d'Or awards?",
+                options: ["Cristiano Ronaldo", "Lionel Messi", "Ronaldinho", "Zinedine Zidane"],
+                answer: 1
+            },
+            {
+                question: "Which country won the 2022 FIFA World Cup?",
+                options: ["France", "Brazil", "Argentina", "Germany"],
+                answer: 2
+            },
+            {
+                question: "Which club has won the most UEFA Champions League titles?",
+                options: ["Barcelona", "Bayern Munich", "Real Madrid", "AC Milan"],
+                answer: 2
+            },
+            {
+                question: "Who is the all-time top scorer in World Cup history?",
+                options: ["Pele", "Miroslav Klose", "Ronaldo", "Gerd Muller"],
+                answer: 1
+            },
+            {
+                question: "In which year was FIFA founded?",
+                options: ["1904", "1910", "1920", "1898"],
+                answer: 0
+            },
+            {
+                question: "Which player is known as 'El Fenomeno'?",
+                options: ["Ronaldinho", "Ronaldo Nazario", "Roberto Carlos", "Rivaldo"],
+                answer: 1
+            },
+            {
+                question: "Which country has won the most FIFA World Cups?",
+                options: ["Germany", "Italy", "Argentina", "Brazil"],
+                answer: 3
+            },
+            {
+                question: "Who scored the 'Goal of the Century' in 1986?",
+                options: ["Pele", "Diego Maradona", "Michel Platini", "Gary Lineker"],
+                answer: 1
+            },
+            {
+                question: "Which Premier League club is known as 'The Red Devils'?",
+                options: ["Liverpool", "Arsenal", "Manchester United", "Chelsea"],
+                answer: 2
+            },
+            {
+                question: "How many players are on the field per team in football?",
+                options: ["9", "10", "11", "12"],
+                answer: 2
+            }
+            // ============================================
+            // PASTE NEW QUESTIONS ABOVE THIS LINE
+            // ============================================
+        ];
+
+        // ============================================
+        // SHUFFLE & PICK 10 RANDOM QUESTIONS
+        // ============================================
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+const seen = new Set();
+const unique = allQuestions.filter(q => {
+    if (seen.has(q.question)) return false;
+    seen.add(q.question);
+    return true;
+});
+const questions = shuffle([...unique]).slice(0, 10);
+
+        // ============================================
+        // GAME LOGIC
+        // ============================================
+        let currentQuestion = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 15;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            timeLeft = 15;
+            clearInterval(timer);
+            startTimer();
+
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('qNumber').textContent = `Question ${currentQuestion + 1}/10`;
+            document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / 10) * 100}%`;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function startTimer() {
+            document.getElementById('timer').textContent = timeLeft;
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (!answered) timeUp();
+                }
+            }, 1000);
+        }
+
+        function timeUp() {
+            answered = true;
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons[questions[currentQuestion].answer].classList.add('correct');
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timer);
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const correct = questions[currentQuestion].answer;
+
+            if (index === correct) {
+                buttons[index].classList.add('correct');
+                score += 10;
+                document.getElementById('scoreDisplay').textContent = `⭐ ${score}`;
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[correct].classList.add('correct');
+            }
+
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                window.location.href = `result.html?score=${score}`;
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>

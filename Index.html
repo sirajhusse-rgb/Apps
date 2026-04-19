@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a, #2d6a4f);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .ball {
+            font-size: 70px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 34px;
+            margin: 15px 0 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            color: #a8d5b5;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .welcome {
+            color: #f4a620;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .rank-card {
+            background: rgba(255,255,255,0.12);
+            border-radius: 18px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(244,166,32,0.3);
+        }
+
+        .rank-label {
+            color: #a8d5b5;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .rank-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .rank-icon {
+            font-size: 30px;
+        }
+
+        .rank-title {
+            color: #f4a620;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 6px;
+            margin: 8px 0 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #f4a620, #e67e22);
+            height: 6px;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            color: #a8d5b5;
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px 8px;
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #a8d5b5;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #f4a620, #e67e22);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(244,166,32,0.4);
+            margin-bottom: 12px;
+            width: 100%;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .leaderboard-btn {
+            background: transparent;
+            color: #a8d5b5;
+            border: 2px solid #a8d5b5;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .change-profile-btn {
+            background: transparent;
+            color: rgba(255,255,255,0.4);
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 5px;
+        }
+
+        .footer {
+            color: #a8d5b5;
+            font-size: 11px;
+            margin-top: 20px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="ball">⚽</div>
+        <h1>Football Quiz</h1>
+        <p class="subtitle">Test Your Football Knowledge!</p>
+
+        <p class="welcome" id="welcomeMsg"></p>
+
+        <!-- Rank Card -->
+        <div class="rank-card">
+            <p class="rank-label">Your Rank</p>
+            <div class="rank-display">
+                <span class="rank-icon" id="rankIcon">🌱</span>
+                <span class="rank-title" id="rankTitle">Beginner</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="rankProgress" style="width: 0%"></div>
+            </div>
+            <p class="progress-text" id="progressText"></p>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <p class="stat-label">Total Points</p>
+                <p class="stat-value" id="totalPoints">0</p>
+            </div>
+            <div class="stat-box">
+                <p class="stat-label">Games</p>
+                <p class="stat-value" id="gamesPlayed">0</p>
+            </div>
+            <div class="stat-box">
+                <p class="stat-label">Best Score</p>
+                <p class="stat-value" id="bestScore">0</p>
+            </div>
+        </div>
+
+        <button class="play-btn" onclick="startGame()">▶ PLAY</button>
+        <button class="leaderboard-btn">🏆 Leaderboard</button>
+        <br>
+        <button class="change-profile-btn" onclick="changeProfile()">
+            ✏️ Change Profile
+        </button>
+
+        <p class="footer">⚽ How well do you know football?</p>
+
+    </div>
+
+    <script>
+
+        // ============================================
+        // RANK SYSTEM
+        // ============================================
+        const ranks = [
+            { title: "Beginner",     icon: "🌱", min: 0,    max: 99    },
+            { title: "Amateur",      icon: "⚽", min: 100,  max: 249   },
+            { title: "Semi Pro",     icon: "🥉", min: 250,  max: 499   },
+            { title: "Professional", icon: "🥈", min: 500,  max: 799   },
+            { title: "Expert",       icon: "🥇", min: 800,  max: 1199  },
+            { title: "Master",       icon: "🌟", min: 1200, max: 1799  },
+            { title: "Legend",       icon: "👑", min: 1800, max: 2499  },
+            { title: "GOAT",         icon: "🐐", min: 2500, max: 99999 }
+        ];
+
+        function getRank(points) {
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (points >= ranks[i].min) return { rank: ranks[i], index: i };
+            }
+            return { rank: ranks[0], index: 0 };
+        }
+
+        // ============================================
+        // CHECK PROFILE
+        // ============================================
+        const playerName = localStorage.getItem('playerName');
+        const playerAge = localStorage.getItem('playerAge');
+
+        if (!playerName || !playerAge) {
+            window.location.href = 'profile.html';
+        }
+
+        // ============================================
+        // LOAD STATS
+        // ============================================
+        const totalPoints = parseInt(localStorage.getItem('totalPoints')) || 0;
+        const gamesPlayed = parseInt(localStorage.getItem('gamesPlayed')) || 0;
+        const bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+
+        // ============================================
+        // DISPLAY WELCOME
+        // ============================================
+        document.getElementById('welcomeMsg').textContent =
+            `Welcome back, ${playerName}! 👋`;
+
+        // ============================================
+        // DISPLAY STATS
+        // ============================================
+        document.getElementById('totalPoints').textContent = totalPoints;
+        document.getElementById('gamesPlayed').textContent = gamesPlayed;
+        document.getElementById('bestScore').textContent = bestScore;
+
+        // ============================================
+        // DISPLAY RANK
+        // ============================================
+        const rankData = getRank(totalPoints);
+        const currentRank = rankData.rank;
+        const currentRankIndex = rankData.index;
+
+        document.getElementById('rankIcon').textContent = currentRank.icon;
+        document.getElementById('rankTitle').textContent = currentRank.title;
+
+        // Progress bar to next rank
+        if (currentRankIndex < ranks.length - 1) {
+            const nextRank = ranks[currentRankIndex + 1];
+            const pointsInCurrentRank = totalPoints - currentRank.min;
+            const pointsNeededForNext = nextRank.min - currentRank.min;
+            const progressPercent = Math.min(
+                (pointsInCurrentRank / pointsNeededForNext) * 100, 100
+            );
+            const pointsLeft = nextRank.min - totalPoints;
+
+            document.getElementById('rankProgress').style.width =
+                progressPercent + '%';
+            document.getElementById('progressText').textContent =
+                `${pointsLeft} pts to ${nextRank.title} ${nextRank.icon}`;
+        } else {
+            document.getElementById('rankProgress').style.width = '100%';
+            document.getElementById('progressText').textContent =
+                'Maximum Rank! You are a GOAT! 🐐';
+        }
+
+        // ============================================
+        // BUTTONS
+        // ============================================
+        function startGame() {
+            window.location.href = 'quiz.html';
+        }
+
+        function changeProfile() {
+            localStorage.removeItem('playerName');
+            localStorage.removeItem('playerAge');
+            window.location.href = 'profile.html';
+        }
+
+    </script>
+</body>
+</html>

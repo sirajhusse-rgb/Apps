@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a, #2d6a4f);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 35px 25px;
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .avatar {
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #a8d5b5;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            color: #a8d5b5;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        input:focus {
+            border-color: #f4a620;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #f4a620, #e67e22);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 8px 25px rgba(244,166,32,0.4);
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="avatar">👤</div>
+        <h1>Create Your Profile</h1>
+        <p class="subtitle">Tell us a little about yourself!</p>
+
+        <div class="input-group">
+            <label>YOUR NAME</label>
+            <input 
+                type="text" 
+                id="nameInput" 
+                placeholder="Enter your name"
+                maxlength="20"
+            />
+        </div>
+
+        <div class="input-group">
+            <label>YOUR AGE</label>
+            <input 
+                type="number" 
+                id="ageInput" 
+                placeholder="Enter your age"
+                min="5"
+                max="100"
+            />
+        </div>
+
+        <p class="error" id="errorMsg">Please fill in all fields correctly!</p>
+
+        <button class="save-btn" onclick="saveProfile()">
+            ⚽ Let's Play!
+        </button>
+    </div>
+
+    <script>
+        function saveProfile() {
+            const name = document.getElementById('nameInput').value.trim();
+            const age = document.getElementById('ageInput').value.trim();
+            const error = document.getElementById('errorMsg');
+
+            if (!name || !age || age < 5 || age > 100) {
+                error.style.display = 'block';
+                return;
+            }
+
+            error.style.display = 'none';
+
+            // Save to localStorage
+            localStorage.setItem('playerName', name);
+            localStorage.setItem('playerAge', age);
+
+            // Go to home screen
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

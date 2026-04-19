@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a, #2d6a4f);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .trophy {
+            font-size: 80px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-15px); }
+        }
+
+        h1 {
+            color: white;
+            font-size: 28px;
+            margin: 15px 0 5px;
+        }
+
+        .player-name {
+            color: #f4a620;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-label {
+            color: #a8d5b5;
+            font-size: 13px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-value {
+            color: #f4a620;
+            font-size: 55px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .score-total {
+            color: #a8d5b5;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px;
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #a8d5b5;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .rank-box {
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid rgba(244,166,32,0.4);
+        }
+
+        .rank-label {
+            color: #a8d5b5;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .rank-icon {
+            font-size: 40px;
+            margin-bottom: 5px;
+        }
+
+        .rank-title {
+            color: #f4a620;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .rank-points {
+            color: #a8d5b5;
+            font-size: 13px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #f4a620, #e67e22);
+            height: 8px;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .progress-text {
+            color: #a8d5b5;
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .rank-up {
+            background: linear-gradient(135deg, #f4a620, #e67e22);
+            border-radius: 12px;
+            padding: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .rank-up p {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .message {
+            color: white;
+            font-size: 16px;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        .stars {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #f4a620, #e67e22);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 25px rgba(244,166,32,0.4);
+        }
+
+        .home-btn {
+            background: transparent;
+            color: #a8d5b5;
+            border: 2px solid #a8d5b5;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="trophy" id="trophyEmoji">🏆</div>
+        <h1 id="resultTitle">Quiz Complete!</h1>
+        <p class="player-name" id="playerNameDisplay"></p>
+
+        <div class="stars" id="starsDisplay"></div>
+
+        <!-- This game score -->
+        <div class="score-box">
+            <p class="score-label">This Game Score</p>
+            <div class="score-value" id="finalScore">0</div>
+            <p class="score-total">out of 100</p>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <p class="stat-label">Total Points</p>
+                <p class="stat-value" id="totalPointsDisplay">0</p>
+            </div>
+            <div class="stat-box">
+                <p class="stat-label">Games Played</p>
+                <p class="stat-value" id="gamesPlayedDisplay">0</p>
+            </div>
+            <div class="stat-box">
+                <p class="stat-label">Best Score</p>
+                <p class="stat-value" id="bestScoreDisplay">0</p>
+            </div>
+        </div>
+
+        <!-- Rank box -->
+        <div class="rank-box">
+            <p class="rank-label">Your Current Rank</p>
+            <div class="rank-icon" id="rankIcon">🌱</div>
+            <div class="rank-title" id="rankTitle">Beginner</div>
+            <p class="rank-points" id="rankPoints"></p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="rankProgress" style="width: 0%"></div>
+            </div>
+            <p class="progress-text" id="progressText"></p>
+        </div>
+
+        <!-- Rank up message -->
+        <div class="rank-up" id="rankUpMsg">
+            <p>🎉 RANK UP! You are now a <span id="newRankName"></span>!</p>
+        </div>
+
+        <p class="message" id="resultMessage"></p>
+
+        <button class="play-again-btn" onclick="playAgain()">🔄 Play Again</button>
+        <button class="home-btn" onclick="goHome()">🏠 Home</button>
+
+    </div>
+
+    <script>
+
+        // ============================================
+        // RANK SYSTEM
+        // ============================================
+        const ranks = [
+            { title: "Beginner",     icon: "🌱", min: 0,    max: 99   },
+            { title: "Amateur",      icon: "⚽", min: 100,  max: 249  },
+            { title: "Semi Pro",     icon: "🥉", min: 250,  max: 499  },
+            { title: "Professional", icon: "🥈", min: 500,  max: 799  },
+            { title: "Expert",       icon: "🥇", min: 800,  max: 1199 },
+            { title: "Master",       icon: "🌟", min: 1200, max: 1799 },
+            { title: "Legend",       icon: "👑", min: 1800, max: 2499 },
+            { title: "GOAT",         icon: "🐐", min: 2500, max: 99999}
+        ];
+
+        function getRank(points) {
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (points >= ranks[i].min) return { rank: ranks[i], index: i };
+            }
+            return { rank: ranks[0], index: 0 };
+        }
+
+        // ============================================
+        // GET DATA
+        // ============================================
+        const params = new URLSearchParams(window.location.search);
+        const gameScore = parseInt(params.get('score')) || 0;
+        const playerName = localStorage.getItem('playerName') || 'Player';
+
+        // Load saved data
+        let totalPoints = parseInt(localStorage.getItem('totalPoints')) || 0;
+        let gamesPlayed = parseInt(localStorage.getItem('gamesPlayed')) || 0;
+        let bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+
+        // Get rank BEFORE adding new points
+        const oldRankData = getRank(totalPoints);
+
+        // Update stats
+        totalPoints += gameScore;
+        gamesPlayed += 1;
+        if (gameScore > bestScore) bestScore = gameScore;
+
+        // Save updated data
+        localStorage.setItem('totalPoints', totalPoints);
+        localStorage.setItem('gamesPlayed', gamesPlayed);
+        localStorage.setItem('bestScore', bestScore);
+
+        // Get rank AFTER adding new points
+        const newRankData = getRank(totalPoints);
+
+        // ============================================
+        // DISPLAY RESULTS
+        // ============================================
+
+        // Player name
+        document.getElementById('playerNameDisplay').textContent =
+            `👤 ${playerName}`;
+
+        // This game score
+        document.getElementById('finalScore').textContent = gameScore;
+
+        // Stats
+        document.getElementById('totalPointsDisplay').textContent = totalPoints;
+        document.getElementById('gamesPlayedDisplay').textContent = gamesPlayed;
+        document.getElementById('bestScoreDisplay').textContent = bestScore;
+
+        // Rank display
+        const currentRank = newRankData.rank;
+        const currentRankIndex = newRankData.index;
+
+        document.getElementById('rankIcon').textContent = currentRank.icon;
+        document.getElementById('rankTitle').textContent = currentRank.title;
+
+        // Progress to next rank
+        if (currentRankIndex < ranks.length - 1) {
+            const nextRank = ranks[currentRankIndex + 1];
+            const pointsInCurrentRank = totalPoints - currentRank.min;
+            const pointsNeededForNext = nextRank.min - currentRank.min;
+            const progressPercent = Math.min(
+                (pointsInCurrentRank / pointsNeededForNext) * 100, 100
+            );
+            const pointsLeft = nextRank.min - totalPoints;
+
+            document.getElementById('rankProgress').style.width =
+                progressPercent + '%';
+            document.getElementById('rankPoints').textContent =
+                `Total Points: ${totalPoints}`;
+            document.getElementById('progressText').textContent =
+                `${pointsLeft} points to ${nextRank.title} ${nextRank.icon}`;
+        } else {
+            document.getElementById('rankProgress').style.width = '100%';
+            document.getElementById('rankPoints').textContent =
+                `Total Points: ${totalPoints}`;
+            document.getElementById('progressText').textContent =
+                'Maximum Rank Achieved! 🐐';
+        }
+
+        // Check if ranked up
+        if (newRankData.index > oldRankData.index) {
+            const rankUpMsg = document.getElementById('rankUpMsg');
+            rankUpMsg.style.display = 'block';
+            document.getElementById('newRankName').textContent =
+                `${currentRank.icon} ${currentRank.title}`;
+        }
+
+        // Trophy and message based on game score
+        const trophy = document.getElementById('trophyEmoji');
+        const title = document.getElementById('resultTitle');
+        const message = document.getElementById('resultMessage');
+        const stars = document.getElementById('starsDisplay');
+
+        if (gameScore === 100) {
+            trophy.textContent = '🏆';
+            title.textContent = 'Perfect Score!';
+            stars.textContent = '⭐⭐⭐';
+            message.textContent = 'Incredible! You are a true Football Legend!';
+        } else if (gameScore >= 70) {
+            trophy.textContent = '🥇';
+            title.textContent = 'Excellent!';
+            stars.textContent = '⭐⭐⭐';
+            message.textContent = 'Amazing! You really know your football!';
+        } else if (gameScore >= 40) {
+            trophy.textContent = '🥈';
+            title.textContent = 'Good Job!';
+            stars.textContent = '⭐⭐';
+            message.textContent = 'Not bad! Keep playing to reach the next rank!';
+        } else {
+            trophy.textContent = '⚽';
+            title.textContent = 'Keep Trying!';
+            stars.textContent = '⭐';
+            message.textContent = 'Play more games to level up your rank!';
+        }
+
+        function playAgain() {
+            window.location.href = 'quiz.html';
+        }
+
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
